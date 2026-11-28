@@ -338,8 +338,8 @@ const CHARS=[
 const ABIL={start:'🚦',ram:'💥',mini:'✨',armor:'🛡️',grip:'🦶',luck:'🎰'};
 function stats(ch){
   return {
-    maxSpeed: 395 + ch.sp*17,
-    accel:    230 + ch.ac*30,
+    maxSpeed: 442 + ch.sp*19,
+    accel:    250 + ch.ac*32,
     turn:     1.85 + ch.hd*0.14,
     mass:     (0.75 + ch.wt*0.12)*(ch.ab.id==='ram'?1.35:1),
     grip:     0.80 + ch.hd*0.04
@@ -382,31 +382,32 @@ const ITEM_TABLE=[
 ];
 
 /* ============================== PISTAS ============================== */
-const WORLD=4096, MAPPX=2048, MAPS=WORLD/MAPPX;
+const WORLD=6400, MAPPX=2048, MAPS=WORLD/MAPPX;
+const RSCALE=WORLD/4096;   // los radios de pista se escalan con el mundo
 const TRACKS=[
-  { n:'Pradera Champiñón', sub:'Mundo 1 · Suave y rápida', laps:3, width:260, seed:11, deco:'tree',
+  { n:'Pradera Champiñón', sub:'Mundo 1 · Suave y rápida', laps:3, width:400, seed:11, deco:'tree',
     decos:['tree','mushroom','fence','banner','tree'], land:'mill',
     amb:{rate:.055,z0:30,z1:200,vx:34,vz:-26,life:3.4,col:'#9ff07a',size:7,kind:'dot'},
     pal:{sky1:'#59c4ff',sky2:'#d8f6ff',sun:'#fffbcf',mt:'#4e8f5c',mt2:'#3b7349',grass:'#4fb356',grass2:'#45a04c',
-         road:'#6d7280',road2:'#60656f',kerbA:'#f6f6f6',kerbB:'#e0453f',fog:'#cdeeff',dust:'#cdb98a'},
+         road:'#5f646f',road2:'#53585f',kerbA:'#f6f6f6',kerbB:'#e0453f',fog:'#cdeeff',dust:'#cdb98a'},
     r:[1340,1290,1180,1320,1430,1370,1215,1165,1270,1395,1440,1355] },
-  { n:'Dunas Doradas', sub:'Mundo 2 · Curvas cerradas', laps:3, width:235, seed:27, deco:'cactus',
+  { n:'Dunas Doradas', sub:'Mundo 2 · Curvas cerradas', laps:3, width:370, seed:27, deco:'cactus',
     decos:['cactus','pyramid','barrel','sign','cactus'], land:'pyr',
     amb:{rate:.035,z0:10,z1:90,vx:150,vz:6,life:2.4,col:'#ffe6b0',size:6,kind:'dot'},
     pal:{sky1:'#ffb45f',sky2:'#ffe9c2',sun:'#fff3c0',mt:'#c98b4b',mt2:'#a86e35',grass:'#e8c278',grass2:'#dcb268',
-         road:'#8a7a63',road2:'#7a6c57',kerbA:'#fff4dd',kerbB:'#d4722f',fog:'#ffe3b5',dust:'#f0d9a6'},
+         road:'#7b6e59',road2:'#6c6050',kerbA:'#fff4dd',kerbB:'#d4722f',fog:'#ffe3b5',dust:'#f0d9a6'},
     r:[1420,960,1230,1460,1040,1270,1430,980,1180,1400,1080,1300] },
-  { n:'Bahía Coral', sub:'Mundo 3 · Serpenteante', laps:3, width:245, seed:43, deco:'palm',
+  { n:'Bahía Coral', sub:'Mundo 3 · Serpenteante', laps:3, width:390, seed:43, deco:'palm',
     decos:['palm','umbrella','buoy','banner','palm'], land:'light',
     amb:{rate:.06,z0:20,z1:150,vx:60,vz:12,life:3,col:'#ffffff',size:6,kind:'dot'},
     pal:{sky1:'#38c6ff',sky2:'#ebffff',sun:'#ffffe0',mt:'#2a9bb8',mt2:'#1f7d96',grass:'#39c6d8',grass2:'#2fb3c6',
-         road:'#d9c9a0',road2:'#c9b88f',kerbA:'#ffffff',kerbB:'#ff8fb1',fog:'#d9fbff',dust:'#f2e4c4'},
+         road:'#cbbb93',road2:'#b9a982',kerbA:'#ffffff',kerbB:'#ff8fb1',fog:'#d9fbff',dust:'#f2e4c4'},
     r:[1130,1420,1150,1430,1120,1395,1160,1420,1125,1400,1165,1390] },
-  { n:'Castillo Lava', sub:'Mundo 4 · Pura adrenalina', laps:3, width:225, seed:66, deco:'rock',
+  { n:'Castillo Lava', sub:'Mundo 4 · Pura adrenalina', laps:3, width:355, seed:66, deco:'rock',
     decos:['rock','crystal','statue','torch','rock'], land:'castle',
     amb:{rate:.03,z0:5,z1:60,vx:40,vz:95,life:2.8,col:'#ff9a3c',size:7,kind:'flame'},
     pal:{sky1:'#2b0f2e',sky2:'#ff5c2b',sun:'#ffd08a',mt:'#4a1f33',mt2:'#2e1024',grass:'#3a1420',grass2:'#2c0f19',
-         road:'#4b4450',road2:'#3f3944',kerbA:'#ffd23f',kerbB:'#2b2230',fog:'#ff8a55',dust:'#ff7a3a'},
+         road:'#433d49',road2:'#38333e',kerbA:'#ffd23f',kerbB:'#2b2230',fog:'#ff8a55',dust:'#ff7a3a'},
     r:[1400,1000,1380,1120,1460,900,1240,1460,1020,1330,1180,1450,1060,1290,1420,980] }
 ];
 
@@ -414,7 +415,7 @@ const TRACKS=[
 function cr(a,b,c,d,t){const t2=t*t,t3=t2*t;return .5*((2*b)+(-a+c)*t+(2*a-5*b+4*c-d)*t2+(-a+3*b-3*c+d)*t3);}
 function buildGeom(def){
   const n=def.r.length, raw=[];
-  for(let i=0;i<n;i++){const a=i/n*TAU; raw.push([WORLD/2+Math.cos(a)*def.r[i], WORLD/2+Math.sin(a)*def.r[i]]);}
+  for(let i=0;i<n;i++){const a=i/n*TAU, R=def.r[i]*RSCALE; raw.push([WORLD/2+Math.cos(a)*R, WORLD/2+Math.sin(a)*R]);}
   // spline densa
   const dense=[];
   for(let i=0;i<n;i++){
@@ -486,6 +487,38 @@ function shadeCol(hex,f){
   r=clamp(Math.round(r*f),0,255);g=clamp(Math.round(g*f),0,255);b=clamp(Math.round(b*f),0,255);
   return '#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1);
 }
+function noiseCanvas(sz,amp,base){
+  const c=cv2(sz,sz), g=c.getContext('2d');
+  const img=g.createImageData(sz,sz), d=img.data;
+  for(let i=0;i<d.length;i+=4){
+    const v=base+(Math.random()*2-1)*amp;
+    d[i]=d[i+1]=d[i+2]=clamp(v,0,255); d[i+3]=255;
+  }
+  g.putImageData(img,0,0);
+  return c;
+}
+const NOISE_BIG=noiseCanvas(512,26,128);
+const DETAIL=(function(){
+  // ruido fino teselable para el detalle de cerca (se multiplica en el shader)
+  const sz=256,c=cv2(sz,sz),g=c.getContext('2d');
+  const img=g.createImageData(sz,sz), d=img.data;
+  for(let i=0;i<d.length;i+=4){
+    let v=140+(Math.random()*2-1)*34;
+    if(Math.random()<0.015) v-=48;
+    if(Math.random()<0.015) v+=42;
+    d[i]=d[i+1]=d[i+2]=clamp(v,0,255); d[i+3]=255;
+  }
+  g.putImageData(img,0,0);
+  return c;
+})();
+function offsetPath(S,N,fn,k){
+  const pa=new Path2D();
+  for(let i=0;i<N;i++){
+    const s=S[i], d=fn(s,i), x=(s.x+s.nx*d)*k, y=(s.y+s.ny*d)*k;
+    i?pa.lineTo(x,y):pa.moveTo(x,y);
+  }
+  pa.closePath(); return pa;
+}
 function buildMap(geom){
   const def=geom.def, P=def.pal, S=geom.S, N=geom.N, rnd=mkRng(def.seed*7919);
   const c=cv2(MAPPX,MAPPX), g=c.getContext('2d');
@@ -495,9 +528,9 @@ function buildMap(geom){
   const rg=g.createRadialGradient(MAPPX/2,MAPPX/2,200,MAPPX/2,MAPPX/2,MAPPX*0.72);
   rg.addColorStop(0,'rgba(255,255,255,.10)'); rg.addColorStop(1,'rgba(0,0,0,.26)');
   g.fillStyle=rg; g.fillRect(0,0,MAPPX,MAPPX);
-  for(let i=0;i<900;i++){
-    const x=rnd()*MAPPX,y=rnd()*MAPPX,r=18+rnd()*90;
-    g.fillStyle=rnd()<.5?P.grass2:shadeCol(P.grass,1.08); g.globalAlpha=.35;
+  for(let i=0;i<1700;i++){
+    const x=rnd()*MAPPX,y=rnd()*MAPPX,r=14+rnd()*120;
+    g.fillStyle=rnd()<.5?P.grass2:shadeCol(P.grass,1.10); g.globalAlpha=.22+rnd()*0.3;
     g.beginPath();g.ellipse(x,y,r,r*(.5+rnd()*.6),rnd()*3,0,TAU);g.fill();
   }
   g.globalAlpha=1;
@@ -513,6 +546,16 @@ function buildMap(geom){
     g.beginPath();g.ellipse(x,y,r,r*(.5+rnd()*.5),rnd()*3,0,TAU);g.fill();
   }
   g.shadowBlur=0;
+  // matitas de hierba / grava para que el terreno no sea liso
+  g.lineCap='round';
+  for(let i=0;i<5200;i++){
+    const x=rnd()*MAPPX, y=rnd()*MAPPX, a=rnd()*TAU, len=2+rnd()*7;
+    g.globalAlpha=0.10+rnd()*0.22;
+    g.strokeStyle=rnd()<0.5?shadeCol(P.grass,0.72):shadeCol(P.grass,1.25);
+    g.lineWidth=1+rnd()*1.6;
+    g.beginPath(); g.moveTo(x,y); g.lineTo(x+Math.cos(a)*len,y+Math.sin(a)*len); g.stroke();
+  }
+  g.globalAlpha=1;
   // ----- trazado
   const path=new Path2D();
   path.moveTo(S[0].x*k,S[0].y*k);
@@ -520,11 +563,40 @@ function buildMap(geom){
   path.closePath();
   const W=def.width*k;
   g.lineJoin='round'; g.lineCap='round';
-  g.strokeStyle='rgba(0,0,0,.28)'; g.lineWidth=W+30; g.stroke(path);         // sombra / borde
-  g.strokeStyle=P.kerbB; g.lineWidth=W+16; g.stroke(path);                    // bordillo base
-  g.setLineDash([16,16]); g.strokeStyle=P.kerbA; g.lineWidth=W+16; g.stroke(path);
+  // arcén de tierra ancho
+  g.strokeStyle=P.dust; g.lineWidth=W+86; g.stroke(path);
+  g.globalAlpha=.5; g.strokeStyle=shadeCol(P.dust,.82); g.lineWidth=W+66; g.stroke(path); g.globalAlpha=1;
+  // franja de bordillo
+  g.strokeStyle=P.kerbB; g.lineWidth=W+26; g.stroke(path);
+  g.setLineDash([22,22]); g.strokeStyle=P.kerbA; g.lineWidth=W+26; g.stroke(path);
   g.setLineDash([]);
-  g.strokeStyle=P.road; g.lineWidth=W; g.stroke(path);                        // asfalto
+  // asfalto
+  g.strokeStyle='rgba(0,0,0,.35)'; g.lineWidth=W+6; g.stroke(path);
+  g.strokeStyle=P.road; g.lineWidth=W; g.stroke(path);
+  // parches de asfalto (irregularidades tipo Ignition)
+  for(let i=0;i<N;i+=3){
+    if(rnd()<0.55) continue;
+    const s2=S[i], off=(rnd()*2-1)*s2.w*0.42;
+    g.save(); g.globalAlpha=0.10+rnd()*0.16;
+    g.fillStyle=rnd()<0.5?shadeCol(P.road,0.82):shadeCol(P.road,1.14);
+    g.translate((s2.x+s2.nx*off)*k,(s2.y+s2.ny*off)*k); g.rotate(s2.a);
+    const pw=(30+rnd()*90)*k, ph=(20+rnd()*60)*k;
+    roundRect(g,-pw/2,-ph/2,pw,ph,6*k); g.fill(); g.restore();
+  }
+  g.globalAlpha=1;
+  // líneas laterales continuas y eje discontinuo
+  const lineW=Math.max(2.2,5*k);
+  g.strokeStyle='rgba(255,255,255,.80)'; g.lineWidth=lineW;
+  g.stroke(offsetPath(S,N,(s2)=>  s2.w*0.46,k));
+  g.stroke(offsetPath(S,N,(s2)=> -s2.w*0.46,k));
+  g.setLineDash([34*k,30*k]);
+  g.strokeStyle='rgba(255,255,255,.62)'; g.lineWidth=Math.max(2,4*k);
+  g.stroke(path);
+  // dos carriles marcados en las rectas (carretera ancha)
+  g.strokeStyle='rgba(255,255,255,.34)'; g.lineWidth=Math.max(1.6,3*k);
+  g.stroke(offsetPath(S,N,(s2)=>  s2.w*0.23,k));
+  g.stroke(offsetPath(S,N,(s2)=> -s2.w*0.23,k));
+  g.setLineDash([]);
   // textura asfalto
   g.save(); g.clip ? null : null;
   for(let i=0;i<N;i+=2){
@@ -542,7 +614,7 @@ function buildMap(geom){
     const s=S[idx], w=s.w;
     g.save();
     g.translate(s.x*k,s.y*k); g.rotate(s.a);
-    const cols=14, cw=(w*k)/cols, rows=3, ch=9;
+    const cols=16, cw=(w*k)/cols, rows=4, ch=11;
     for(let r=0;r<rows;r++)for(let i=0;i<cols;i++){
       g.fillStyle=((i+r)%2)?'#ffffff':'#1b1b22';
       g.fillRect(-ch*rows/2+r*ch, -w*k/2+i*cw, ch, cw);
@@ -550,6 +622,13 @@ function buildMap(geom){
     g.restore();
   }
   drawGrid(0);
+  // grano general sobre todo el mapa
+  g.save();
+  g.globalCompositeOperation='overlay'; g.globalAlpha=.42;
+  g.drawImage(NOISE_BIG,0,0,MAPPX,MAPPX);
+  g.globalCompositeOperation='multiply'; g.globalAlpha=.18;
+  g.drawImage(NOISE_BIG,-180,320,MAPPX*1.4,MAPPX*1.4);
+  g.restore(); g.globalAlpha=1;
   // ----- paneles turbo
   const pads=[];
   const padIdx=[Math.floor(N*0.20),Math.floor(N*0.45),Math.floor(N*0.70),Math.floor(N*0.92)];
@@ -583,18 +662,22 @@ function buildMap(geom){
     }
   }
   const decos=def.decos||[theme];
-  for(let i=0;i<N;i+=5){
+  for(let i=0;i<N;i+=4){
     const s=S[i];
     for(const side of [-1,1]){
-      if(rnd()<0.42) continue;
+      if(rnd()<0.30) continue;
       const o=side*(s.w*0.5+45+rnd()*230);
       const t=decos[(rnd()*decos.length)|0];
       props.push({x:s.x+s.nx*o, y:s.y+s.ny*o, type:t, sc:0.75+rnd()*0.65, v:(rnd()*4)|0});
     }
   }
-  // arco de meta
+  // banderas de meta a ambos lados (desde arriba se ve mejor que un arco)
   const s0=S[0];
-  const big=[{img:GANTRY, x:s0.x, y:s0.y, w:def.width+230, h:(def.width+230)*(260/420)}];
+  const big=[];
+  for(const sd of [-1,1]){
+    const o=sd*(s0.w*0.5+86);
+    props.push({x:s0.x+s0.nx*o, y:s0.y+s0.ny*o, type:'meta', sc:1, v:0});
+  }
   // flechas de curva y marcas de derrape en el asfalto
   for(let i=0;i<N;i++){
     const s2=S[i];
@@ -1027,12 +1110,29 @@ function propSprite(type,variant){
     }
   });
 }
-const PROPSZ={tree:1,mushroom:.95,fence:.75,banner:1.15,sign:.95,cactus:1,pyramid:1.7,barrel:.62,
+function metaFlagSprite(){
+  return spr(160,200,(g,w,h)=>{
+    const base=h-12, cx=w/2;
+    g.fillStyle='rgba(0,0,0,.22)';g.beginPath();g.ellipse(cx,base,22,8,0,0,TAU);g.fill();
+    g.fillStyle='#9aa3b8';g.fillRect(cx-5,base-150,10,150);
+    g.fillStyle='#6f7788';g.fillRect(cx-5,base-150,4,150);
+    const cs=13;
+    for(let r=0;r<4;r++)for(let c=0;c<6;c++){
+      g.fillStyle=((r+c)%2)?'#ffffff':'#1b1b22';
+      g.fillRect(cx+5+c*cs, base-150+r*cs, cs, cs);
+    }
+    g.fillStyle='#ff4757';roundRect(g,cx-30,base-186,60,26,8);g.fill();
+    g.fillStyle='#fff6d0';g.font='900 18px system-ui';g.textAlign='center';g.textBaseline='middle';
+    g.fillText('META',cx,base-172);
+  });
+}
+const PROPSZ={meta:1.45,tree:1,mushroom:.95,fence:.75,banner:1.15,sign:.95,cactus:1,pyramid:1.7,barrel:.62,
   palm:1.1,umbrella:.85,buoy:.6,rock:1,crystal:.95,statue:1.25,torch:.7};
 const PROPS={};
 ['tree','mushroom','fence','banner','sign','cactus','pyramid','barrel','palm','umbrella','buoy','rock','crystal','statue','torch']
   .forEach(t=>{PROPS[t]=[0,1,2,3].map(v=>propSprite(t,v));});
 // arco de meta
+PROPS['meta']=[0,1,2,3].map(()=>metaFlagSprite());
 const GANTRY=spr(420,260,(g,w,h)=>{
   const base=h-6;
   g.fillStyle='#2f3545';g.fillRect(18,base-190,46,190);g.fillRect(w-64,base-190,46,190);
@@ -1496,7 +1596,7 @@ function updateKart(k,dt){
   // ---- giro
   const sf=clamp(Math.abs(k.speed)/(st.maxSpeed*0.5),0,1);
   let turn=st.turn;
-  if(k.drifting) turn*=1.62;
+  if(k.drifting) turn*=1.72;
   if(k.spin>0) turn=0;
   if(!onRoad) turn*=0.88;
   if(k.oiled>0) turn*=0.55;
@@ -1505,7 +1605,7 @@ function updateKart(k,dt){
   if(k.drifting) steer=clamp(k.driftDir*0.72+k.cSteer*0.55,-1.25,1.25);
   k.a+=steer*turn*dt*(0.30+0.70*sf)*(k.speed<0?-1:1);
   // ---- cuerpo (visual)
-  const tgtYaw=k.drifting?k.driftDir*0.46:0;
+  const tgtYaw=k.drifting?k.driftDir*0.54:0;
   if(k.spin>0) k.bodyYaw+=13*dt; else k.bodyYaw=lerp(k.bodyYaw,tgtYaw,1-Math.pow(0.004,dt));
   // ---- salto / altura
   k.vz-=760*dt; k.z+=k.vz*dt;
@@ -1837,9 +1937,14 @@ const FS=`
 precision mediump float;
 varying vec4 vCol; varying vec2 vUV; varying float vFog;
 uniform sampler2D uTex; uniform float uUseTex; uniform vec4 uTint; uniform vec3 uFogCol; uniform float uFogAmt;
+uniform sampler2D uDet; uniform float uDetAmt; uniform float uDetScale;
 void main(){
   vec4 c = vCol * uTint;
   if(uUseTex>0.5) c *= texture2D(uTex,vUV);
+  if(uDetAmt>0.01){
+    vec3 d = texture2D(uDet, vUV*uDetScale).rgb;
+    c.rgb *= mix(vec3(1.0), d*1.82, uDetAmt*(1.0-vFog*0.9));
+  }
   if(c.a < 0.05) discard;
   gl_FragColor = vec4(mix(c.rgb,uFogCol,vFog*uFogAmt), c.a);
 }`;
@@ -1965,9 +2070,10 @@ function uploadMesh(m){
   return o;
 }
 function freeMesh(o){ if(!o)return; [o.p,o.nr,o.c,o.t].forEach(b=>gl.deleteBuffer(b)); gl.deleteBuffer(o.ib); }
-function drawMesh(o,model,tex,tint,fogAmt){
+function drawMesh(o,model,tex,tint,fogAmt,det){
   if(!o) return;
   const U=PROG.u;
+  gl.uniform1f(U.uDetAmt,det||0);
   gl.bindBuffer(gl.ARRAY_BUFFER,o.p); gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);
   gl.bindBuffer(gl.ARRAY_BUFFER,o.nr);gl.vertexAttribPointer(1,3,gl.FLOAT,false,0,0);
   gl.bindBuffer(gl.ARRAY_BUFFER,o.c); gl.vertexAttribPointer(2,4,gl.FLOAT,false,0,0);
@@ -2116,17 +2222,19 @@ let CAMYAW=0;
 function setupCam3(dt){
   const k=G.player;
   const kg=k.gy||0;
-  const d=(G.camMode===1?30:(PORTRAIT?232:212))+(k.boost>0?16:0)+(k.rocket>0?30:0);
-  const hgt=(G.camMode===1?36:(PORTRAIT?108:92));
+  // 0 = cenital (Ignition) · 1 = persecución · 2 = interior
+  const M=G.camMode;
+  const d=(M===2?30:(M===1?(PORTRAIT?232:212):(PORTRAIT?135:168)))+(k.boost>0?14:0)+(k.rocket>0?26:0);
+  const hgt=(M===2?36:(M===1?(PORTRAIT?108:92):(PORTRAIT?540:500)));
   const cg=groundAt(k.si-5,k.off);
   const ex=k.x-Math.cos(G.cam.a)*d, ez=k.y-Math.sin(G.cam.a)*d;
   const ey=cg+hgt+k.z*0.6+G.cam.pitch*0.9;
   CAM.ex=ex; CAM.ez=ez;
   CAM.ey=lerp(CAM.ey,ey,1-Math.pow(0.0002,dt));
-  const la=(G.camMode===1?260:150);
+  const la=(M===2?260:(M===1?150:165));
   CAM.tx=k.x+Math.cos(G.cam.a)*la; CAM.tz=k.y+Math.sin(G.cam.a)*la;
-  CAM.ty=kg+42+k.z*0.8;
-  CAM.roll=G.cam.roll*2.2;
+  CAM.ty=kg+(M===0?6:42)+k.z*0.8;
+  CAM.roll=G.cam.roll*(G.camMode===0?1.1:2.2);
   const fovT=(PORTRAIT?1.15:0.92)*(1+(k.boost>0?0.055:0)+(k.rocket>0?0.1:0)+clamp(k.speed/k.st.maxSpeed-0.8,0,0.4)*0.08);
   CAM.fov=lerp(CAM.fov||fovT,fovT,1-Math.pow(0.02,dt));
 }
@@ -2185,6 +2293,13 @@ function buildScene3D(){
   clearScene();
   buildTrackMesh();
   texOf('map',G.map.canvas,true);
+  if(!TEXC['det']){
+    const t=texFromCanvas(DETAIL,true);
+    gl.bindTexture(gl.TEXTURE_2D,t);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);
+    TEXC['det']=t;
+  }
   texOf('sky',SKYC,false);
   texOf('mtn',MTNC,false);
   texOf('soft',SOFT,false);
@@ -2211,6 +2326,10 @@ function billboard(px,py,pz,w,h,tex,tint,up2){
   }
   M[12]=px;M[13]=py;M[14]=pz;M[15]=1;
   drawMesh(QUAD,M,tex,tint);
+}
+function billboardBase(px,py,pz,w,h,tex,tint){
+  const ux=VIEW[1],uy=VIEW[5],uz=VIEW[9];
+  billboard(px+ux*h*0.5, py+uy*h*0.5, pz+uz*h*0.5, w, h, tex, tint);
 }
 function kartPitchRoll(k){
   const S=G.track.S,N=G.track.N;
@@ -2258,7 +2377,7 @@ function render3D(dt){
   for(let i=0;i<4;i++) gl.enableVertexAttribArray(i);
   const U=PROG.u;
   gl.uniform3f(U.uLight,-0.38,0.86,-0.34);
-  gl.uniform2f(U.uFog,900,4200);
+  gl.uniform2f(U.uFog,1500,6200);
   const fc=hex2rgb(pal.fog);
   gl.uniform3f(U.uFogCol,fc[0],fc[1],fc[2]);
   // nubes y montañas (sin profundidad)
@@ -2271,19 +2390,24 @@ function render3D(dt){
   gl.enable(gl.DEPTH_TEST); gl.depthMask(true);
   // --- mundo
   m4ident(MODEL);
-  drawMesh(TRACKM,MODEL,TEXC['map'],WHITE4);
+  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D,TEXC['det']);
+  gl.uniform1i(PROG.u.uDet,1); gl.uniform1f(PROG.u.uDetScale,WORLD/46);
+  drawMesh(TRACKM,MODEL,TEXC['map'],WHITE4,1,0.85);
+  gl.activeTexture(gl.TEXTURE0);
   drawMesh(BARRM,MODEL,null,WHITE4);
   drawMesh(GROUNDM,MODEL,null,WHITE4);
   // --- decorados
   for(const pr of G.map.props){
     const dx=pr.x-CAM.ex, dz=pr.y-CAM.ez;
-    if(dx*dx+dz*dz>4200*4200) continue;
+    const pd2=dx*dx+dz*dz;
+    if(pd2>5200*5200) continue;
+    const pal2=clamp((Math.sqrt(pd2)-120)/220,0,1);
+    if(pal2<0.03) continue;
     const tex=TEXC['p_'+pr.type+pr.v]; if(!tex) continue;
     const hgt=(PROPSZ[pr.type]||1)*pr.sc*140;
     const wid=hgt*0.82;
     if(pr.gy==null) pr.gy=terrainY(pr.x,pr.y)-4;
-    m4model(pr.x,pr.gy,pr.y,CAMYAW,0,0,wid,hgt,wid,MODEL);
-    drawMesh(QUADY,MODEL,tex,WHITE4);
+    billboardBase(pr.x,pr.gy,pr.y,wid,hgt,tex,pal2>=1?WHITE4:new Float32Array([1,1,1,pal2]));
   }
   // --- arco de meta
   if(G.map.big) for(const bg of G.map.big){
@@ -2295,11 +2419,11 @@ function render3D(dt){
     if(bg.gy==null) bg.gy=terrainY(bg.x,bg.y)-4;
     const s0=G.track.S[0];
     m4model(bg.x,bg.gy,bg.y,Math.PI/2-s0.a,0,0,bg.w,bg.h,bg.w,MODEL);
-    drawMesh(QUADY,MODEL,TEXC['gantry'],new Float32Array([1,1,1,al]));
+    drawMesh(QUADY,MODEL,TEXC['gantry'],new Float32Array([1,1,1,al]),1,0);
   }
   // --- karts
   for(const k of G.karts){
-    if(k===G.player&&G.camMode===1) continue;
+    if(k===G.player&&G.camMode===2) continue;
     const pr=kartPitchRoll(k);
     const sq=k.squash>0?[1.25,0.55,1.25]:[1,1,1];
     const lf=k.landFx||0;
@@ -2424,17 +2548,17 @@ function drawBillboards(){
     if(!b.alive) continue;
     const dx=b.x-CAM.ex,dz=b.y-CAM.ez; if(dx*dx+dz*dz>2600*2600) continue;
     if(b.gy==null) b.gy=terrainY(b.x,b.y);
-    const y=b.gy+30+Math.sin(b.bob)*8;
-    m4model(b.x,y,b.y,b.bob*0.8,0,0,62,62,62,MODEL);
-    drawMesh(QUADY,MODEL,T['s_chest'],WHITE4);
+    const y=b.gy+34+Math.sin(b.bob)*8;
+    const sq=0.78+0.26*Math.abs(Math.cos(b.bob*0.9));
+    billboard(b.x,y+40,b.y,86*sq,86,T['s_chest'],WHITE4);
   }
   // monedas
   for(const c of G.map.coins){
     if(!c.alive) continue;
     const dx=c.x-CAM.ex,dz=c.y-CAM.ez; if(dx*dx+dz*dz>1900*1900) continue;
     if(c.gy==null) c.gy=terrainY(c.x,c.y);
-    m4model(c.x,c.gy+28+Math.sin(c.bob)*6,c.y,c.bob,0,0,34,34,34,MODEL);
-    drawMesh(QUADY,MODEL,T['s_coin'],WHITE4);
+    const csq=0.25+0.75*Math.abs(Math.cos(c.bob*0.9));
+    billboard(c.x,c.gy+34+Math.sin(c.bob)*6,c.y,46*csq,46,T['s_coin'],WHITE4);
   }
   // peligros
   for(const h of G.hazards){
@@ -2744,8 +2868,8 @@ function updateCamera(dt){
   G.cam.a+=normA(tgtA-G.cam.a)*clamp(dt*7.5,0,1);
   const lag=normA(tgtA-G.cam.a);
   if(Math.abs(lag)>0.34) G.cam.a=normA(tgtA-Math.sign(lag)*0.34);  // el kart nunca se sale del encuadre
-  const inside=G.camMode===1;
-  const d=(inside?26:(PORTRAIT?196:172))+(k.boost>0?16:0)+(k.rocket>0?26:0);
+  const inside=G.camMode===2;
+  const d=(inside?26:(PORTRAIT?196:172))+(k.boost>0?16:0)+(k.rocket>0?26:0);  // sólo para el audio/lógica 2D
   G.cam.x=k.x-Math.cos(G.cam.a)*d;
   G.cam.y=k.y-Math.sin(G.cam.a)*d;
   G.cam.h=(inside?40:(PORTRAIT?82:62))+k.z*0.8;
@@ -2983,7 +3107,7 @@ addEventListener('keydown',e=>{
   }
   if(e.code==='Escape'||e.code==='KeyP'){ if(G.state==='race') togglePause(); }
   else if(e.code==='KeyM'){ Snd.muted=!Snd.muted; if(Snd.muted)Snd.engineOff(); say(Snd.muted?'Audio silenciado':'Audio activado',1.4); }
-  else if(e.code==='KeyC'){ if(G.state==='race'){G.camMode=G.camMode?0:1; say(G.camMode?'Cámara interior':'Cámara trasera',1.2);} }
+  else if(e.code==='KeyC'){ if(G.state==='race'){G.camMode=(G.camMode+1)%3; say(['Cámara cenital','Cámara trasera','Cámara interior'][G.camMode],1.4);} }
   else if(e.code==='Enter'){
     if(screens.scTitle.classList.contains('on')) go('cup');
     else if(screens.scChars.classList.contains('on')) charContinue();
